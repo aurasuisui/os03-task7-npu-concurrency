@@ -1,0 +1,14 @@
+*.rknn
+*.onnx
+*.bin
+*.tar
+*.img
+*.log
+*.o
+__pycache__/
+build/
+results/
+npu-assets/
+.DS_Store
+tools/npu-concurrency-bench/pair
+tools/npu-concurrency-bench/rknn_multi_bench
