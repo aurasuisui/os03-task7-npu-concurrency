@@ -2,8 +2,9 @@
 
 **项目三（第二阶段 · 第 7 题）：验证并改进 StarryOS RK3576 NPU 多模型并发** 对外公开交付仓。
 
-- 关联上游：`MF-B/tgoskits#42`（并发调度 Issue） · `MF-B/tgoskits#43`（并发改造 PR） · `MF-B/tgoskits#12` / `#13`（RK3576 TSADC 温度监控前置安全条件）
-- 上游源码基准：`MF-B/tgoskits` (`rk3576/integration@62ecd851684228c990bfbb2d05ba9d8dbf5b7cb7`)
+- 关联上游：`MF-B/tgoskits#42`（并发调度 Issue） · `MF-B/tgoskits#43`（并发改造 PR，已基于最新 `rk3576/integration@4cfe86690` 回归） · `MF-B/tgoskits#12` / `#13`（RK3576 TSADC 温度监控前置安全条件，已合入）
+- 上游源码基准：`MF-B/tgoskits` (`rk3576/integration@4cfe86690c8cbe62bbd56c91a71d40c9e35adf18`；实板对照采样基准为 `62ecd851684228c990bfbb2d05ba9d8dbf5b7cb7`)
+- 原始测试数据归档：[Release `v1.0-rock4d-r1` (`rock4d-runs-r1.tar.gz`)](https://github.com/aurasuisui/os03-task7-npu-concurrency/releases/tag/v1.0-rock4d-r1)（含 84 轮原始日志、28 组摘要与 440 文件 `SHA256SUMS`）
 
 ## 核心成果（Radxa ROCK 4D / RK3576 实板对照）
 

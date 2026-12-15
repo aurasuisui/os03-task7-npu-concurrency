@@ -6,10 +6,15 @@
 
 | 项目 | V0 基线（带观测补丁） | V2 候选并发版 |
 |---|---|---|
-| 源码基准 | 上游 `rk3576/integration@62ecd8516` + V0 旁路观测补丁 | 同左基准 + 本交付仓补丁 `patches/tgoskits-task7-rknpu-concurrency.patch` |
-| 温控驱动 | 共同合入 RK3576 TSADC + `/sys/class/thermal`（对应上游 PR #13） | 同左（diff 与 V0 零差异） |
-| 构建与启动 | `SMP=8`、`AX_LOG=warn`，同一 `boot.scr` 冷启动（Boot 1） | 同左，同一 `boot.scr` 冷启动（Boot 2） |
-| 板端套件 | `tools/npu-concurrency-bench/`（16 项校验）+ `rock4d-resources` | 同左（共用 `/root/t07/` 与 V0 `refs.json`） |
+| 源码基准与提交 | 上游 `rk3576/integration@62ecd8516` + V0 旁路观测补丁 | 上游 `62ecd8516` + 本 PR 6 文件改动（与 `feat/rknpu-concurrency@8c6e842a1` 等价） |
+| 实测额外合入改动 | 仅合入 RK3576 TSADC + `/sys/class/thermal` V3 温控补丁（与已合入 PR #13 逻辑等价） | 同左（与 V0 温控代码 diff 零差异；无其他额外改动） |
+| 构建配置与镜像 SHA-256 | `SMP=8`、`AX_LOG=warn`、`--preset rock-4d`；`10,932,224 B` (`452e8d86...`) | `SMP=8`、`AX_LOG=warn`、`--preset rock-4d`；`10,940,416 B` (`1526f5c5...`) |
+| 板端套件与原始归档 | `tools/npu-concurrency-bench/`（16 项校验）+ `rock4d-resources` | 同左；原始数据见 [Release `v1.0-rock4d-r1`](https://github.com/aurasuisui/os03-task7-npu-concurrency/releases/tag/v1.0-rock4d-r1) |
+
+- **模型、输入与 Runtime 文件校验（SHA-256）**：
+  - 模型 A：`yolov5s_relu_rk3576.rknn`（`8,330,744 B`，`2befb94a4ebd952e5201650be1cbba85b6219ee517b680ce4b16dea49983b288`）+ `bus_640x640_rgb.bin`（`1,228,800 B`，`a6d5d92be093dbf380a35bee459ebc631b44d5ee863f956a380486e7f2aed5a3`）
+  - 模型 B：`resnet18_rk3576.rknn`（`12,036,428 B`，`6cd4b6f47de51d7a75d7bdd5f588ccb3f05460d6bfedd7c722625c7c6ac62847`）+ `space_shuttle_224x224_rgb.bin`（`150,528 B`，`f36e0734e1f08d3ef7d380ee568fee2daa12b6c0e26d7446da9278ccb66e35f2`）
+  - Runtime 与工具：`librknnrt.so`（`d31fc19c85b85f6091b2bd0f6af9d962d5264a4e410bfb536402ec92bac738e8`）、`rock4d-resources`（`104,712 B`，`9431381dd1ac28a789fffe48c6267fe4aae50fb636388ca6c04792f4f2028c43`）、`pair`（`134,440 B`，`a9e2160b...`）、`rknn_multi_bench`（`1,467,192 B`，`3a3978de...`）
 
 - **CPU 拓扑（`/proc/cpuinfo` 实测）**：逻辑 CPU 0–3 为 `0xd03`（Cortex-A53 小核），CPU 4–7 为 `0xd08`（Cortex-A72 大核）。绑核组固定 `A -> CPU 4`、`B -> CPU 5`。
 - **模型、参考标识与窗口**：模型 A 为 `yolov5s_relu_rk3576.rknn` + `bus_640x640_rgb.bin`（`CORE 0`，`refs.json`：`model_id=9ffc85b4d1c13b07`、`input_id=f490aafbc09c456a`）；模型 B 为 `resnet18_rk3576.rknn` + `space_shuttle_224x224_rgb.bin`（`CORE 1`，同核对照 `CORE 0`，`refs.json`：`model_id=ae19244599de21aa`、`input_id=81dc54bfe7145b92`），共用 `api_id=6afef80385ec0469`。每版 14 组 = **单跑 9 组（27 轮）+ 并发 5 组（15 轮）**（`concurrent_same` 仅跑 `verify`），每组 3 轮 × `5000 ms` 公共窗口，`--warmup 5`。

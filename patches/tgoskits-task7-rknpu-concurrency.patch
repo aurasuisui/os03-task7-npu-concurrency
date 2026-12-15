@@ -1,4 +1,4 @@
-From ab7240a71750a873004a79fa16ea8ac387ce5684 Mon Sep 17 00:00:00 2001
+From 8c6e842a172989304c9638661e16782d5baac337 Mon Sep 17 00:00:00 2001
 From: aurasuisui <aurasuisui@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 16:02:01 +0800
 Subject: [PATCH] feat(rknpu): add per-core NPU concurrency scheduling,

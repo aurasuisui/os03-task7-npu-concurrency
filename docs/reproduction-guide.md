@@ -8,27 +8,27 @@
 # 1. 检出上游基线
 git clone https://github.com/MF-B/tgoskits.git
 cd tgoskits
-git checkout -b feat/rknpu-concurrency 62ecd851684228c990bfbb2d05ba9d8dbf5b7cb7
+git checkout -b feat/rknpu-concurrency 4cfe86690c8cbe62bbd56c91a71d40c9e35adf18
 
 # 2. 应用纯 NPU 并发补丁
 git apply --check /path/to/os03-task7-npu-concurrency/patches/tgoskits-task7-rknpu-concurrency.patch
 git apply /path/to/os03-task7-npu-concurrency/patches/tgoskits-task7-rknpu-concurrency.patch
 
 # 3. 格式、静态检查与单测
-git diff --check 62ecd8516 HEAD
+git diff --check 4cfe86690 HEAD
 cargo fmt -p rockchip-npu -p ax-driver -p starry-kernel --check
-cargo xtask sync-lint --since 62ecd8516
+cargo xtask sync-lint --since 4cfe86690
 python3 scripts/test/check_posix_bindings.py
 python3 scripts/test/check_kernel_tls_modes.py
 python3 scripts/test/check_axvisor_control_layers.py
 
 cargo test --offline --locked -p rockchip-npu --lib
 cargo test --offline --locked -p ax-driver --features rknpu,host-test --lib rknpu
-cargo test --offline --locked -p starry-kernel --lib card1
-cargo check --offline --locked -p ax-driver --features rknpu --target aarch64-unknown-none-softfloat
+cargo test --offline --locked -p ax-driver --features rknpu,rockchip-soc,host-test --lib
+cargo check --offline --locked -p ax-driver --features rknpu,rockchip-soc --target aarch64-unknown-none-softfloat
 
-cargo xtask test --since 62ecd8516
-cargo xtask clippy --since 62ecd8516 --jobs 4
+cargo xtask test --since 4cfe86690
+cargo xtask clippy --since 4cfe86690 --jobs 4
 cargo xtask starry build --preset rock-4d
 ```
 
